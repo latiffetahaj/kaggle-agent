@@ -7,6 +7,8 @@ import os
 DOCKER_IMAGE = os.getenv("SANDBOX_DOCKER_IMAGE", "kaggle-sandbox")
 DATASETS_DIR = os.path.abspath(os.getenv("DATASETS_DIR", "./sandbox/datasets"))
 GRAPHS_DIR = os.path.abspath(os.getenv("GRAPHS_DIR", "./sandbox/graphs"))
+# temp code files must live under the Colima-shared mount (sandbox/), not the
+CODE_TMP_DIR = os.path.abspath(os.getenv("CODE_TMP_DIR", "./sandbox/tmp_code"))
 
 
 @tool
@@ -27,10 +29,11 @@ def execute_python_code_locally(code: str) -> dict:
     """
     os.makedirs(DATASETS_DIR, exist_ok=True)
     os.makedirs(GRAPHS_DIR, exist_ok=True)
+    os.makedirs(CODE_TMP_DIR, exist_ok=True)
 
     tmp_file_path = None
     try:
-        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as tmp_file:
+        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, dir=CODE_TMP_DIR) as tmp_file:
             tmp_file.write(code)
             tmp_file_path = tmp_file.name
 
