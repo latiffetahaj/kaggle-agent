@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 @tool
 @traceable(name="fetch_kaggle_dataset")
-def fetch_kaggle_dataset(kaggle_link: str, download_path: str = "./datasets") -> dict:
+def fetch_kaggle_dataset(kaggle_link: str, download_path: str = os.getenv("DATASETS_DIR", "./sandbox/datasets")) -> dict:
 
     """
     Downloads a Kaggle dataset and returns structured info for the agent.
@@ -32,7 +32,8 @@ def fetch_kaggle_dataset(kaggle_link: str, download_path: str = "./datasets") ->
         dict: A dictionary with the following structure:
             {
                 "status": "ok" or "error",
-                "folder_path": str,  # Absolute path to downloaded dataset
+                "folder_path": str,  # Absolute host path (NOT usable from sandboxed code)
+                "container_path": str,  # Path to use in code run via execute_python_code_locally, e.g. "datasets/AAPL.csv"
                 "csv_files": List[str],  # List of CSV filenames found
                 "dataset_slug": str,  # Extracted dataset identifier
                 "error_message": str (optional),  # Present if status="error"
@@ -101,6 +102,7 @@ def fetch_kaggle_dataset(kaggle_link: str, download_path: str = "./datasets") ->
         result = {
             "status": "ok",
             "folder_path": abs_download_path,
+            "container_path": "datasets",
             "csv_files": csv_files,
             "dataset_slug": dataset_slug,
             "metadata": {
